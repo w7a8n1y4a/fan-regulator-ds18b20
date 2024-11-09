@@ -1,0 +1,16 @@
+{   
+    "input_base_topic": [
+        "update/pepeunit",
+        "schema_update/pepeunit"
+    ],
+    "output_base_topic": [
+        "state/pepeunit"
+    ],
+    "input_topic": [
+        "set_fan_state/pepeunit"
+    ],
+    "output_topic": [
+        "current_fan_speed_percentage/pepeunit",
+        "current_temp/pepeunit"
+    ]
+}
