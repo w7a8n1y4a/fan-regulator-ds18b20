@@ -92,10 +92,15 @@ def sub_callback(topic, state):
         topic_type, topic_name = search_topic_in_schema(schema_dict, struct_topic[1])
     
         if topic_type == 'input_topic' and topic_name == 'set_fan_state/pepeunit':
+            new_state = json.loads(state.decode())
             
-            print(state.decode())
+            print(new_state)
+            
+            pwm.duty_u16(new_state['duty'])
+            time.sleep(new_state['sleep'])
+            
                     
-def main():
+def main(pwm, rom):
 
     unit_uuid = get_unit_uuid(settings.PEPEUNIT_TOKEN)
 
@@ -134,24 +139,25 @@ def main():
 
     print(f"Connected to MQTT  Broker :: {settings.MQTT_URL}")
     
-    pwm = machine.PWM(machine.Pin(0), freq=10000, duty_u16=0)
-    
-    ds_sensor = ds18x20.DS18X20(onewire.OneWire(machine.Pin(4)))
-    rom = ds_sensor.scan()[0]
-    
     last_cycle_set_fan_speed = time.time()
+    last_publish = time.time()
     last_state_pub = time.time()
     last_ping = time.time()
     while True:
         mqttClient.check_msg()
         
-        if (time.time() - last_cycle_set_fan_speed >= 1):
+        current_time = time.time()
+        
+        if current_time - last_cycle_set_fan_speed >= 1:
             ds_sensor.convert_temp()
             current_temp = ds_sensor.read_temp(rom)
             
-            fan_duty = convert_range(current_temp)
+            fan_duty = convert_temp_to_duty(current_temp)
             pwm.duty_u16(fan_duty)
+
+            last_cycle_set_fan_speed = current_time
             
+        if current_time - last_publish >= settings.PUBLISH_SEND_INTERVAL:
             for output_topic in schema_dict['output_topic']['current_fan_speed_percentage/pepeunit']:
                 print('fan_duty', fan_duty)
                 mqttClient.publish(output_topic, str(fan_duty))
@@ -159,25 +165,34 @@ def main():
             for output_topic in schema_dict['output_topic']['current_temp/pepeunit']:
                 print('current_temp', current_temp)
                 mqttClient.publish(output_topic, str(current_temp))
+                
+            last_publish = current_time
 
-        if (time.time() - last_state_pub) >= settings.STATE_SEND_INTERVAL:
+        if current_time - last_state_pub >= settings.STATE_SEND_INTERVAL:
             for output_topic in schema_dict['output_base_topic']['state/pepeunit']:
                 mqttClient.publish(
                     output_topic,
                     get_unit_state(sta_if.ifconfig(), settings)
                 )
-            last_state_pub = time.time()
+            last_state_pub = current_time
 
-        if (time.time() - last_ping) >= settings.PING_INTERVAL:
+        if current_time - last_ping >= settings.PING_INTERVAL:
             mqttClient.ping()
-            last_ping = time.time()
+            last_ping = current_time
 
     mqttClient.disconnect()
     
     
 if __name__ == "__main__":
+    
+    global pwm, rom
+    
+    pwm = machine.PWM(machine.Pin(0), freq=10000, duty_u16=8192)
+    ds_sensor = ds18x20.DS18X20(onewire.OneWire(machine.Pin(4)))
+    rom = ds_sensor.scan()[0]
+    
     try:
-        main()
+        main(pwm, rom)
     except OSError as e:
         print("Error: " + str(e))
         reset()

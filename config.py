@@ -14,6 +14,11 @@ class BaseConfig:
     COMMIT_VERSION = ''
     PING_INTERVAL = 30
     STATE_SEND_INTERVAL = 300
+    PUBLISH_SEND_INTERVAL = 1
+    TEMP_MIN = 30
+    TEMP_MAX = 60
+    DUTY_MIN = 8192
+    DUTY_MAX = 65535
 
     def __init__(self, **kwargs):
         for key, value in kwargs.items():

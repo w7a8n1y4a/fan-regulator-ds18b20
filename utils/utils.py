@@ -6,6 +6,8 @@ import json
 import machine
 import esp
 
+from config import settings
+
 def get_unit_uuid(token: str):
     data = token.split('.')[1].encode()
     return json.loads(binascii.a2b_base64(data + (len(data) % 4) * b'=').decode('utf-8'))['uuid']
@@ -43,6 +45,17 @@ def search_topic_in_schema(schema_dict: dict, node_uuid: str) -> tuple[str, str]
 
     raise ValueError
 
-def convert_range(x, x_min=30, x_max=60, y_min=0, y_max=65535) -> round:
-    y = ((x - x_min) * (y_max - y_min)) / (x_max - x_min) + y_min
-    return round(y)
+def convert_temp_to_duty(x) -> int:
+    temp_min = settings.TEMP_MIN
+    temp_max = settings.TEMP_MAX
+    duty_min = settings.DUTY_MIN
+    duty_max = settings.DUTY_MAX
+    
+    if x < temp_min:
+        return 8192
+    
+    if x > temp_max:
+        return 65532
+    
+    y = ((x - temp_min) * (duty_max - duty_min)) / (temp_max - temp_min) + duty_min
+    return int(round(y))
