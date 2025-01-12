@@ -24,7 +24,7 @@
 ## Operating Scheme
 ![img](https://i.ibb.co/QQJ6h70/schema-fan-4pin-unit.png)
 
-### Physical IO
+## Physical IO
 - `machine.Pin(0)` настроен на отдачу `PWM` сигнала c частотой `10000Гц` и разрешением `16бит`
 - `machine.Pin(4)` настроен на получение цифрового значения температуры от датчика `DS18B20`
  
