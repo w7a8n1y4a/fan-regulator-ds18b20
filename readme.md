@@ -21,7 +21,7 @@
 - `1х` резистор `4.7кОм`
 - провода
 
-## Electrical circuit
+## Operating Scheme
 ![img](https://i.ibb.co/QQJ6h70/schema-fan-4pin-unit.png)
 
 ### Physical IO
