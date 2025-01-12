@@ -8,6 +8,9 @@
 ## Software platform
 - [Micropython v1.24.1](https://micropython.org/download/ESP32_GENERIC/)
 
+## Firmware format
+Интерпритируемый
+
 ## Hardware platform
 - `esp32` (требуется >= `1МБ` `flash` памяти)
 
