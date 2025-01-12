@@ -19,7 +19,7 @@
 - провода
 
 ## Electrical circuit
-![img](https://i.ibb.co/rvy1v0z/00-11-23-13-01-2025.png)
+![img](https://i.ibb.co/QQJ6h70/schema-fan-4pin-unit.png)
 
 ### Physical IO
 - `machine.Pin(0)` настроен на отдачу `PWM` сигнала c частотой `10000Гц` и разрешением `16бит`
