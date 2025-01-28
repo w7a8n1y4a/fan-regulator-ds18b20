@@ -113,7 +113,7 @@ def main(pwm, rom):
     mqttClient = MQTTClient(
         unit_uuid,
         settings.MQTT_URL,
-        settings.MQTT_PORT,
+        port=settings.MQTT_PORT,
         user=settings.PEPEUNIT_TOKEN,
         password="",
         keepalive=60,
