@@ -40,7 +40,7 @@ def sub_callback(topic, state):
                     'x-auth-token': settings.PEPEUNIT_TOKEN
                 }
 
-                url = f'http://{settings.PEPEUNIT_URL}/pepeunit/api/v1/units/firmware/tgz/{get_unit_uuid(settings.PEPEUNIT_TOKEN)}?wbits=9&level=9'
+                url = f'http://{settings.PEPEUNIT_URL}{settings.PEPEUNIT_APP_PREFIX}{settings.PEPEUNIT_API_ACTUAL_PREFIX}/units/firmware/tgz/{get_unit_uuid(settings.PEPEUNIT_TOKEN)}?wbits=9&level=9'
                 
                 r = mrequests.get(url=url, headers=headers)
 
@@ -67,7 +67,7 @@ def sub_callback(topic, state):
             }
 
             gc.collect()
-            url = f'http://{settings.PEPEUNIT_URL}/pepeunit/api/v1/units/get_current_schema/{get_unit_uuid(settings.PEPEUNIT_TOKEN)}'
+            url = f'http://{settings.PEPEUNIT_URL}{settings.PEPEUNIT_APP_PREFIX}{settings.PEPEUNIT_API_ACTUAL_PREFIX}/units/get_current_schema/{get_unit_uuid(settings.PEPEUNIT_TOKEN)}'
             
             r = mrequests.get(url=url, headers=headers)
 
@@ -113,6 +113,7 @@ def main(pwm, rom):
     mqttClient = MQTTClient(
         unit_uuid,
         settings.MQTT_URL,
+        settings.MQTT_PORT,
         user=settings.PEPEUNIT_TOKEN,
         password="",
         keepalive=60,

@@ -3,17 +3,20 @@ import json
 class BaseConfig:
     """ Config variables """
     
-    WIFI_SSID = ''
-    WIFI_PASS = ''
     PEPEUNIT_URL = ''
+    PEPEUNIT_APP_PREFIX = ''
+    PEPEUNIT_API_ACTUAL_PREFIX = ''
     HTTP_TYPE = ''
     MQTT_URL = ''
+    MQTT_PORT = 1883
     PEPEUNIT_TOKEN = ''
     SYNC_ENCRYPT_KEY = ''
     SECRET_KEY = ''
-    COMMIT_VERSION = ''
     PING_INTERVAL = 30
     STATE_SEND_INTERVAL = 300
+    COMMIT_VERSION = ''
+    WIFI_SSID = ''
+    WIFI_PASS = ''
     PUBLISH_SEND_INTERVAL = 1
     TEMP_MIN = 30
     TEMP_MAX = 60
