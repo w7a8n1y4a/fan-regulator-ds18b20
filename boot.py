@@ -1,16 +1,44 @@
 import network
-from config import settings
+import time
+import gc
+import ujson as json
 
-print('')
-print(f'current_version {settings.COMMIT_VERSION}')
+print('\n')
 
-sta_if = network.WLAN(network.STA_IF)
+def _read_wifi_from_env(path):
+    try:
+        with open(path, 'r') as f:
+            data = json.load(f)
+        ssid = data.get('WIFI_SSID', '')
+        password = data.get('WIFI_PASS', '')
+        return ssid, password
+    except Exception:
+        return '', ''
 
-if not sta_if.isconnected():
-    sta_if.active(True)
-    sta_if.connect(settings.WIFI_SSID, settings.WIFI_PASS)
-    print(settings.WIFI_SSID, settings.WIFI_PASS)
-    while not sta_if.isconnected():
+
+ssid, password = _read_wifi_from_env('/env.json')
+print('wifi:', ssid, password)
+
+sta = network.WLAN(network.STA_IF)
+
+if not sta.active():
+    sta.active(True)
+
+if not sta.isconnected():
+    sta.connect(ssid, password)
+    # Wait for connection
+    for _ in range(50):
+        if sta.isconnected():
+            break
+        time.sleep(0.2)
+
+if sta.isconnected():
+    try:
+        print('network:', sta.ifconfig())
+    except Exception:
         pass
 
-print('network config:', sta_if.ifconfig())
+gc.collect()
+
+print('free_mem:',  gc.mem_free(), 'alloc_mem:',  gc.mem_alloc())
+print('Boot Success')

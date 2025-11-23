@@ -1,199 +1,116 @@
-import io
 import time
-import os
+import ujson as json
+
 import machine
-import mrequests
-import shutil
-import json
 import onewire
 import ds18x20
 
-from lib.mqtt.simple import MQTTClient
+from pepeunit_micropython_client.client import PepeunitClient, SearchTopicType, SearchScope
 
-from utils.utils import *
-from utils.update import *
-from config import settings
+last_regulatory_time = 0
+last_output_send_time = 0
+ds_sensor = None
+rom = None
+pwm = None
 
-def reset():
-    print("I'll be back")
-    time.sleep(5)
-    machine.reset()
+
+def init_sensor(client):
+    global ds_sensor, rom
+    ds_sensor = ds18x20.DS18X20(onewire.OneWire(machine.Pin(int(client.settings.DS18B20_PIN_NUM))))
+    roms = ds_sensor.scan()
+    if not roms:
+        client.logger.critical('DS18B20 not found on the bus')
+        raise RuntimeError('DS18B20 not found on the bus')
+    rom = roms[0]
+
+
+def init_pwm(client):
+    global pwm
+    pwm = machine.PWM(machine.Pin(int(client.settings.PWM_FAN_PIN)), freq=10000, duty_u16=8192)
+
+
+def convert_temp_to_duty(client, x) -> int:
+    temp_min = client.settings.TEMP_MIN
+    temp_max = client.settings.TEMP_MAX
+    duty_min = client.settings.DUTY_MIN
+    duty_max = client.settings.DUTY_MAX
     
-def sub_callback(topic, state):
+    if x < temp_min:
+        return 8192
     
-    struct_topic = get_topic_split(topic.decode())
-
-    print(struct_topic)
+    if x > temp_max:
+        return 65532
     
-    if len(struct_topic) == 5:
-        backend_domain, destination, unit_uuid, topic_name, *_ = struct_topic
-        
-        if destination == 'input_base_topic' and topic_name == 'update':
+    y = ((x - temp_min) * (duty_max - duty_min)) / (temp_max - temp_min) + duty_min
+    return int(round(y))
 
-            new_version = json.loads(state.decode())['NEW_COMMIT_VERSION']
-            if settings.COMMIT_VERSION != new_version:
-                mqttClient.disconnect()
-                gc.collect()
 
-                headers = {
-                    'accept': 'application/json',
-                    'x-auth-token': settings.PEPEUNIT_TOKEN
-                }
+def input_handler(client: PepeunitClient, msg):
+    global pwm
 
-                url = f'http://{settings.PEPEUNIT_URL}{settings.PEPEUNIT_APP_PREFIX}{settings.PEPEUNIT_API_ACTUAL_PREFIX}/units/firmware/tgz/{get_unit_uuid(settings.PEPEUNIT_TOKEN)}?wbits=9&level=9'
-                
-                r = mrequests.get(url=url, headers=headers)
+    parts = msg.topic.split('/')
 
-                filepath = f'/tmp/update.tgz'
-                if r.status_code == 200:
-                    r.save(filepath, buf=bytearray(256))
-
-                r.close()
-                
-                tmp_update_path = '/update'
-                unpack_tgz(filepath, tmp_update_path)
-                os.remove(filepath)
-                
-                copy_directory(tmp_update_path, '')
-                shutil.rmtree(tmp_update_path)
-
-                reset()
-                
-        if destination == 'input_base_topic' and topic_name == 'schema_update':
-
-            headers = {
-                'accept': 'application/json',
-                'x-auth-token': settings.PEPEUNIT_TOKEN
-            }
-
-            gc.collect()
-            url = f'http://{settings.PEPEUNIT_URL}{settings.PEPEUNIT_APP_PREFIX}{settings.PEPEUNIT_API_ACTUAL_PREFIX}/units/get_current_schema/{get_unit_uuid(settings.PEPEUNIT_TOKEN)}'
-            
-            r = mrequests.get(url=url, headers=headers)
-
-            filepath = f'/schema.json'
-            if r.status_code == 200:
-                r.save(filepath, buf=bytearray(256))
-            r.close()
-            
-            with open(filepath, 'r') as f:
-                schema_dict = json.loads(json.loads(f.read()))
-            
-            with open(filepath, 'w') as f:
-                f.write(json.dumps(schema_dict))
-            
-            print('schema is updated')
-            gc.collect()
-            
-            reset()
+    if len(parts) == 3:
+        topic_name = client.schema.find_topic_by_unit_node(parts[1], SearchTopicType.UNIT_NODE_UUID, SearchScope.INPUT)
     
-    elif len(struct_topic) == 3:
-        schema_dict = get_unit_schema()
-        topic_type, topic_name = search_topic_in_schema(schema_dict, struct_topic[1])
-    
-        if topic_type == 'input_topic' and topic_name == 'set_fan_state/pepeunit':
-            new_state = json.loads(state.decode())
-            
-            print(new_state)
-            
-            pwm.duty_u16(new_state['duty'])
+        if topic_name == 'set_fan_state/pepeunit':
+            new_state = json.loads(msg.payload)
+
+            try:
+                pwm.duty_u16(new_state['duty'])
+            except Exception as e:
+                client.logger.error('Error setting fan duty: ' + str(e))
+
             time.sleep(new_state['sleep'])
-            
-                    
-def main(pwm, rom):
 
-    unit_uuid = get_unit_uuid(settings.PEPEUNIT_TOKEN)
+def output_handler(client: PepeunitClient):
+    global last_regulatory_time
+    global last_output_send_time
+    current_time = client.time_manager.get_epoch_ms()
 
-    global mqttClient
-
-    gc.collect()
-
-    print(settings.PEPEUNIT_TOKEN)
-    
-    mqttClient = MQTTClient(
-        unit_uuid,
-        settings.MQTT_URL,
-        port=settings.MQTT_PORT,
-        user=settings.PEPEUNIT_TOKEN,
-        password="",
-        keepalive=60,
-    )
-
-    mqttClient.set_callback(sub_callback)
-    mqttClient.connect()
-
-    schema_dict = get_unit_schema()
-    
-    print(schema_dict)
-
-    for input_topic in schema_dict['input_topic']['set_fan_state/pepeunit']:
-        print(input_topic)
-        mqttClient.subscribe(input_topic)
-    
-    for input_topic in schema_dict['input_base_topic']['update/pepeunit']:
-        print(input_topic)
-        mqttClient.subscribe(input_topic)
-        
-    for input_topic in schema_dict['input_base_topic']['schema_update/pepeunit']:
-        print(input_topic)
-        mqttClient.subscribe(input_topic)
-
-    print(f"Connected to MQTT  Broker :: {settings.MQTT_URL}")
-    
-    last_cycle_set_fan_speed = time.time()
-    last_publish = time.time()
-    last_state_pub = time.time()
-    last_ping = time.time()
-    while True:
-        mqttClient.check_msg()
-        
-        current_time = time.time()
-        
-        if current_time - last_cycle_set_fan_speed >= 1:
+    if (current_time - last_regulatory_time) >= client.settings.REGULATOR_OPERATING_RANGE:
+        try:
             ds_sensor.convert_temp()
             current_temp = ds_sensor.read_temp(rom)
             
-            fan_duty = convert_temp_to_duty(current_temp)
+            fan_duty = convert_temp_to_duty(client, current_temp)
             pwm.duty_u16(fan_duty)
+        except Exception as e:
+            client.logger.error('Error regulatory: ' + str(e))
 
-            last_cycle_set_fan_speed = current_time
+        last_regulatory_time = current_time
+
+    if (current_time - last_output_send_time) / 1000 >= client.settings.PUBLISH_SEND_INTERVAL:
+        
+        client.publish_to_topics('current_fan_speed_percentage/pepeunit', str(fan_duty))
+        client.publish_to_topics('current_temp/pepeunit', str(current_temp))
             
-        if current_time - last_publish >= settings.PUBLISH_SEND_INTERVAL:
-            for output_topic in schema_dict['output_topic']['current_fan_speed_percentage/pepeunit']:
-                print('fan_duty', fan_duty)
-                mqttClient.publish(output_topic, str(fan_duty))
-            
-            for output_topic in schema_dict['output_topic']['current_temp/pepeunit']:
-                print('current_temp', current_temp)
-                mqttClient.publish(output_topic, str(current_temp))
-                
-            last_publish = current_time
+        last_output_send_time = current_time
 
-        if current_time - last_state_pub >= settings.STATE_SEND_INTERVAL:
-            for output_topic in schema_dict['output_base_topic']['state/pepeunit']:
-                mqttClient.publish(
-                    output_topic,
-                    get_unit_state(sta_if.ifconfig(), settings)
-                )
-            last_state_pub = current_time
 
-        if current_time - last_ping >= settings.PING_INTERVAL:
-            mqttClient.ping()
-            last_ping = current_time
+def main():
+    client = PepeunitClient(
+        env_file_path='/env.json',
+        schema_file_path='/schema.json',
+        log_file_path='/log.json',
+        sta=sta
+    )
+    client.set_mqtt_input_handler(input_handler)
+    client.mqtt_client.connect()
+    client.subscribe_all_schema_topics()
+    client.set_output_handler(output_handler)
 
-    mqttClient.disconnect()
-    
-    
+    init_sensor(client)
+    init_pwm(client)
+
+    client.run_main_cycle()
+
+
 if __name__ == "__main__":
-    
-    global pwm, rom
-    
-    pwm = machine.PWM(machine.Pin(0), freq=10000, duty_u16=8192)
-    ds_sensor = ds18x20.DS18X20(onewire.OneWire(machine.Pin(4)))
-    rom = ds_sensor.scan()[0]
-    
     try:
-        main(pwm, rom)
-    except OSError as e:
-        print("Error: " + str(e))
-        reset()
+        main()
+    except Exception as e:
+        try:
+            print('Error:', str(e))
+        except Exception:
+            pass
