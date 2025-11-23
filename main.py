@@ -1,11 +1,13 @@
 import time
+import gc
 import ujson as json
 
 import machine
 import onewire
 import ds18x20
 
-from pepeunit_micropython_client.client import PepeunitClient, SearchTopicType, SearchScope
+from pepeunit_micropython_client.client import PepeunitClient
+from pepeunit_micropython_client.enums import SearchTopicType, SearchScope
 
 last_regulatory_time = 0
 last_output_send_time = 0
@@ -56,6 +58,8 @@ def input_handler(client: PepeunitClient, msg):
         if topic_name == 'set_fan_state/pepeunit':
             new_state = json.loads(msg.payload)
 
+            client.logger.debug(f'Get command: {str(new_state)}')
+
             try:
                 pwm.duty_u16(new_state['duty'])
             except Exception as e:
@@ -84,6 +88,8 @@ def output_handler(client: PepeunitClient):
         
         client.publish_to_topics('current_fan_speed_percentage/pepeunit', str(fan_duty))
         client.publish_to_topics('current_temp/pepeunit', str(current_temp))
+
+        client.logger.debug(f'temp: {str(current_temp)} duty: {str(fan_duty)} free: {str(gc.mem_free())}')
             
         last_output_send_time = current_time
 
