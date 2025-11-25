@@ -1,0 +1,63 @@
+[general]
+name = "Fan Regulator ds18b20"
+description = "Регулирует обороты вентилятора в зависимости от температуры. Публикует текущую температуру и скважность. Позволяет включить вентилятор на `N` секунд по команде"
+language = "Micropython"
+hardware = ["esp32", "ds18b20", "4pin fan", "резистор 4.7кОм", "wires"]
+firmware = [
+  {name = "Поменять на 1.0.0 esp32 GENERIC", link = "https://git.pepemoss.com/pepe/pepeunit/libs/pepeunit_micropython_client/-/package_files/43/download"}
+]
+stack = ["pepeunit_micropython_client"]
+version = "0.0.0"
+license = "AGPL v3 License"
+authors = [
+    {name = "Ivan Serebrennikov", email = "admin@silberworks.com"}
+]
+
+[images]
+schema = "https://i.ibb.co/QQJ6h70/schema-fan-4pin-unit.png"
+
+[files]
+"Документация `4Pin` вентилятора" = "https://www.delta-fan.com/products/ffb1212eh.html"
+
+[physical_io]
+"client.settings.PWM_FAN_PIN" = "Управление скважностью для работы Вентилятора"
+"client.settings.DS18B20_PIN_NUM" = "Цифровое значение температуры от датчика `ds18b20`"
+
+[env_description]
+WIFI_SSID = "Имя сети WiFi"
+WIFI_PASS = "Пароль от сети WiFi"
+PWM_FAN_PIN = "Номер `Pin` отвечающий за управляющее воздействие на Вентилятор"
+DS18B20_PIN_NUM = "Номер `Pin` отвечающий за получение данных от датчика `ds18b20`"
+REGULATOR_OPERATING_RANGE = "Частота работы регулятора в миллисекундах"
+PUBLISH_SEND_INTERVAL = "Частота публикации данных в `current_fan_speed_percentage/pepeunit` и `current_temp/pepeunit` в секундах"
+DUTY_MIN = "Минимальная скважность `PWM 16bit`, которую можно установить"
+DUTY_MAX = "Максимальная скважность `PWM 16bit`, которую можно установить" 
+TEMP_MIN = "Температура в градусах цельсия, ниже которой скважность будет `DUTY_MIN`"
+TEMP_MAX = "Температура в градусах цельсия, выше которой скважность будет соответствовать `DUTY_MAX`"
+
+[topic_assignment]
+"set_fan_state/pepeunit" = "Принимает в качестве значения `json` - `{\"sleep\": 15, \"duty\": 65535}`, где `sleep` сообщаяет в течении скольки секунд вентилятор будут включен со скважностью `duty`"
+"current_fan_speed_percentage/pepeunit" = "Текущее значение скважности в текстовом формате - `8192`"
+"current_temp/pepeunit" = "Текущая температура в текстовом формате - `27.5`"
+
+[work_algorithm]
+steps = [
+  "Подключение к `WiFi`",
+  "Инициализация клиета `pepeunit_micropython_client`",
+  "Инициализация датчика `ds18b20` и `PWM`",
+  "Запуск основного цикла",
+  "Каждые `PUBLISH_SEND_INTERVAL` секунд публикуются сообщения в `current_fan_speed_percentage/pepeunit` и `current_temp/pepeunit`",
+  "Каждые `REGULATOR_OPERATING_RANGE` миллисекунд регулятор линейно преобразует температуру в скважность, по алгоритму из функции `main.py` `def convert_temp_to_duty`. Вычисленное значение устанавливается для Вентилятора как целевое",
+  "При получении команды из `set_fan_state/pepeunit`, скважность `duty` устанавливается как целевая для Вентилятора и устройство засыпает на `sleep` секунд"
+]
+
+[installation]
+steps = [
+  "Установите образ `Micropython` указанный в `firmware` на `esp32`, как это сделано в [руководстве](https://micropython.org/download/ESP32_GENERIC/)",
+  "Создайте `Unit` в `Pepeunit`",
+  "Установите переменные окружения в `Pepeunit`",
+  "Скачайте архив c программой из `Pepeunit`",
+  "Распакуйте архив в дирректорию",
+  "Загрузите файлы из дирреткории на физическое устройство, например командой: `ampy -p /dev/ttyUSB0 -b 115200 put ./ .`",
+  "Запустить устройство нажатием кнопки `reset`"
+]
