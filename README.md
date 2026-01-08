@@ -17,7 +17,8 @@ Authors | Ivan Serebrennikov <admin@silberworks.com>
 
 ## Files
 
-1. [Документация `4Pin` вентилятора](https://www.delta-fan.com/products/ffb1212eh.html)
+1. [Документация `4Pin PWM` вентилятора Delta](https://www.delta-fan.com/products/ffb1212eh.html)
+2. [Документация `4Pin PWM` вентилятора Noctua](https://www.noctua.at/en/products/nf-f12-industrialppc-3000-pwm/specifications)
 
 ## Physical IO
 

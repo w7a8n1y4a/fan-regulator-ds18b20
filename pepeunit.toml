@@ -17,7 +17,8 @@ authors = [
 schema = "https://minio.pepemoss.com/public-data/image/schema_fan_4pin_unit.png"
 
 [files]
-"Документация `4Pin` вентилятора" = "https://www.delta-fan.com/products/ffb1212eh.html"
+"Документация `4Pin PWM` вентилятора Delta" = "https://www.delta-fan.com/products/ffb1212eh.html"
+"Документация `4Pin PWM` вентилятора Noctua" = "https://www.noctua.at/en/products/nf-f12-industrialppc-3000-pwm/specifications"
 
 [physical_io]
 "client.settings.PIN_FAN" = "Управление скважностью для работы Вентилятора"
