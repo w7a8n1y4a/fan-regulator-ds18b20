@@ -18,7 +18,7 @@ pwm = None
 
 def init_sensor(client):
     global ds_sensor, rom
-    ds_sensor = ds18x20.DS18X20(onewire.OneWire(machine.Pin(int(client.settings.DS18B20_PIN_NUM))))
+    ds_sensor = ds18x20.DS18X20(onewire.OneWire(machine.Pin(int(client.settings.PIN_DS18B20))))
     roms = ds_sensor.scan()
     if not roms:
         client.logger.critical('DS18B20 not found on the bus')
@@ -28,20 +28,24 @@ def init_sensor(client):
 
 def init_pwm(client):
     global pwm
-    pwm = machine.PWM(machine.Pin(int(client.settings.PWM_FAN_PIN)), freq=10000, duty_u16=8192)
+    pwm = machine.PWM(
+        machine.Pin(int(client.settings.PIN_FAN)), 
+        freq=client.settings.PIN_FAN_PWM_FREQUENCY,
+        duty_u16=client.settings.REGULATOR_DUTY_MIN
+    )
 
 
 def convert_temp_to_duty(client, x) -> int:
-    temp_min = client.settings.TEMP_MIN
-    temp_max = client.settings.TEMP_MAX
-    duty_min = client.settings.DUTY_MIN
-    duty_max = client.settings.DUTY_MAX
+    temp_min = client.settings.REGULATOR_TEMP_MIN
+    temp_max = client.settings.REGULATOR_TEMP_MAX
+    duty_min = client.settings.REGULATOR_DUTY_MIN
+    duty_max = client.settings.REGULATOR_DUTY_MAX
     
     if x < temp_min:
-        return 8192
+        return duty_min
     
     if x > temp_max:
-        return 65532
+        return duty_max
     
     y = ((x - temp_min) * (duty_max - duty_min)) / (temp_max - temp_min) + duty_min
     return int(round(y))
@@ -53,7 +57,11 @@ def input_handler(client: PepeunitClient, msg):
     parts = msg.topic.split('/')
 
     if len(parts) == 3:
-        topic_name = client.schema.find_topic_by_unit_node(parts[1], SearchTopicType.UNIT_NODE_UUID, SearchScope.INPUT)
+        topic_name = client.schema.find_topic_by_unit_node(
+                parts[1],
+                SearchTopicType.UNIT_NODE_UUID,
+                SearchScope.INPUT
+            )
     
         if topic_name == 'set_fan_state/pepeunit':
             new_state = json.loads(msg.payload)
@@ -84,7 +92,7 @@ def output_handler(client: PepeunitClient):
 
         last_regulatory_time = current_time
 
-    if (current_time - last_output_send_time) / 1000 >= client.settings.PUBLISH_SEND_INTERVAL:
+    if (current_time - last_output_send_time) >= client.settings.PUBLISH_SEND_INTERVAL:
         
         client.publish_to_topics('current_fan_speed_percentage/pepeunit', str(fan_duty))
         client.publish_to_topics('current_temp/pepeunit', str(current_temp))
@@ -94,13 +102,7 @@ def output_handler(client: PepeunitClient):
         last_output_send_time = current_time
 
 
-def main():
-    client = PepeunitClient(
-        env_file_path='/env.json',
-        schema_file_path='/schema.json',
-        log_file_path='/log.json',
-        sta=sta
-    )
+def main(client: PepeunitClient):
     client.set_mqtt_input_handler(input_handler)
     client.mqtt_client.connect()
     client.subscribe_all_schema_topics()
@@ -112,11 +114,14 @@ def main():
     client.run_main_cycle()
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     try:
-        main()
+        main(client)
+    except KeyboardInterrupt:
+        raise
     except Exception as e:
-        try:
-            print('Error:', str(e))
-        except Exception:
-            pass
+        if pwm is not None:
+            pwm.duty_u16(0)
+        client.logger.critical(f"Error with reset: {str(e)}", file_only=True)
+        client.restart_device()
+
