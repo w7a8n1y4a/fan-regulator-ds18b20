@@ -40,7 +40,7 @@ Authors | Ivan Serebrennikov <admin@silberworks.com>
 
 ## Assignment of Device Topics
 
-- `set_fan_state/pepeunit` - Принимает в качестве значения `json` - `{"sleep": 15, "duty": 65536}`, где `sleep` сообщаяет в течении скольки секунд вентилятор будут включен с `16 bit` скважностью `duty`
+- `set_fan_state/pepeunit` - Принимает в качестве значения `json` - `{"sleep": 15, "duty": 65535}`, где `sleep` сообщаяет в течении скольки секунд вентилятор будут включен с `16 bit` скважностью `duty`
 - `current_fan_speed_percentage/pepeunit` - Текущее значение скважности в текстовом формате - `8192`
 - `current_temp/pepeunit` - Текущая температура в текстовом формате - `27.5`
 
