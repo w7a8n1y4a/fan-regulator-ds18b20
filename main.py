@@ -97,7 +97,7 @@ def output_handler(client: PepeunitClient):
         client.publish_to_topics('current_fan_speed_percentage/pepeunit', str(fan_duty))
         client.publish_to_topics('current_temp/pepeunit', str(current_temp))
 
-        client.logger.debug(f'temp: {str(current_temp)} duty: {str(fan_duty)} free: {str(gc.mem_free())}')
+        client.logger.debug(f'temp: {str(current_temp)} duty: {str(fan_duty)}')
             
         last_output_send_time = current_time
 
