@@ -14,6 +14,7 @@ last_regulatory_time = 0
 last_output_send_time = 0
 last_fan_duty = 0
 last_current_temp = 0.0
+manual_override_until = 0
 ds_sensor = None
 rom = None
 pwm = None
@@ -55,7 +56,7 @@ def convert_temp_to_duty(client, x) -> int:
 
 
 async def input_handler(client: PepeunitClient, msg):
-    global pwm
+    global pwm, last_fan_duty, manual_override_until
 
     parts = msg.topic.split('/')
 
@@ -71,12 +72,17 @@ async def input_handler(client: PepeunitClient, msg):
 
             client.logger.debug(f'Get command: {str(new_state)}')
 
+            duty = new_state['duty']
+            sleep_sec = new_state['sleep']
+
             try:
-                pwm.duty_u16(new_state['duty'])
+                pwm.duty_u16(duty)
+                last_fan_duty = duty
+                manual_override_until = client.time_manager.get_epoch_ms() + sleep_sec * 1000
             except Exception as e:
                 client.logger.error('Error setting fan duty: ' + str(e))
 
-            await asyncio.sleep(new_state['sleep'])
+            await asyncio.sleep(sleep_sec)
 
 
 async def output_handler(client: PepeunitClient):
@@ -84,10 +90,12 @@ async def output_handler(client: PepeunitClient):
     global last_output_send_time
     global last_fan_duty
     global last_current_temp
+    global manual_override_until
 
     current_time = client.time_manager.get_epoch_ms()
+    in_manual_override = manual_override_until > 0 and current_time < manual_override_until
 
-    if (current_time - last_regulatory_time) >= client.settings.REGULATOR_OPERATING_RANGE:
+    if not in_manual_override and (current_time - last_regulatory_time) >= client.settings.REGULATOR_OPERATING_RANGE:
         try:
             ds_sensor.convert_temp()
             last_current_temp = ds_sensor.read_temp(rom)
