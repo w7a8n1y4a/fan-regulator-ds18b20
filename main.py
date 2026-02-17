@@ -33,7 +33,7 @@ def init_sensor(client):
 def init_pwm(client):
     global pwm
     pwm = machine.PWM(
-        machine.Pin(int(client.settings.PIN_FAN)),
+        machine.Pin(int(client.settings.PIN_FAN), machine.Pin.OUT),
         freq=client.settings.PIN_FAN_PWM_FREQUENCY,
         duty_u16=client.settings.REGULATOR_DUTY_MIN
     )
@@ -96,6 +96,7 @@ async def output_handler(client: PepeunitClient):
     in_manual_override = manual_override_until > 0 and current_time < manual_override_until
 
     if not in_manual_override and (current_time - last_regulatory_time) >= client.settings.REGULATOR_OPERATING_RANGE:
+        gc.collect()
         try:
             ds_sensor.convert_temp()
             last_current_temp = ds_sensor.read_temp(rom)
