@@ -5,9 +5,9 @@ Parameter | Implementation
 Description | Регулирует обороты вентилятора в зависимости от температуры. Публикует текущую температуру и `16bit` скважность. Позволяет включить вентилятор на `N` секунд по команде с любой скважностью
 Lang | `Micropython`
 Hardware | `esp32`, `ds18b20`, `4pin fan`, `резистор 4.7кОм`, `wires`
-Firmware | [ESP32_GENERIC-v1.26.1-PEPEUNIT-v1.1.0.bin](https://git.pepemoss.com/pepe/pepeunit/libs/pepeunit_micropython_client/-/package_files/56/download)
+Firmware | [ESP32_GENERIC-v1.27.0-PEPEUNIT-v1.1.1.bin](https://git.pepemoss.com/pepe/pepeunit/libs/pepeunit_micropython_client/-/package_files/61/download)
 Stack | `pepeunit_micropython_client`
-Version | 1.1.0
+Version | 1.1.1
 License | AGPL v3 License
 Authors | Ivan Serebrennikov <admin@silberworks.com>
 

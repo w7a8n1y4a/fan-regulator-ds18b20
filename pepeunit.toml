@@ -4,10 +4,10 @@ description = "Регулирует обороты вентилятора в з�
 language = "Micropython"
 hardware = ["esp32", "ds18b20", "4pin fan", "резистор 4.7кОм", "wires"]
 firmware = [
-  {name = "ESP32_GENERIC-v1.26.1-PEPEUNIT-v1.1.0.bin", link = "https://git.pepemoss.com/pepe/pepeunit/libs/pepeunit_micropython_client/-/package_files/56/download"}
+  {name = "ESP32_GENERIC-v1.27.0-PEPEUNIT-v1.1.1.bin", link = "https://git.pepemoss.com/pepe/pepeunit/libs/pepeunit_micropython_client/-/package_files/61/download"}
 ]
 stack = ["pepeunit_micropython_client"]
-version = "1.1.0"
+version = "1.1.1"
 license = "AGPL v3 License"
 authors = [
     {name = "Ivan Serebrennikov", email = "admin@silberworks.com"}
