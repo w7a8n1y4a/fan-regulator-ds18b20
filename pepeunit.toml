@@ -2,9 +2,9 @@
 name = "Fan Regulator ds18b20"
 description = "Регулирует обороты вентилятора в зависимости от температуры. Публикует текущую температуру и `16bit` скважность. Позволяет включить вентилятор на `N` секунд по команде с любой скважностью"
 language = "Micropython"
-hardware = ["esp32", "ds18b20", "4pin fan", "резистор 4.7кОм", "wires"]
+hardware = ["esp32", "esp32c3", "esp32s3", "ds18b20", "4pin fan", "резистор 4.7кОм", "wires"]
 firmware = [
-  {name = "ESP32_GENERIC-v1.27.0-PEPEUNIT-v1.1.1.bin", link = "https://git.pepemoss.com/pepe/pepeunit/libs/pepeunit_micropython_client/-/package_files/61/download"}
+  {name = "RELEASE-1.1.1", link = "https://git.pepemoss.com/pepe/pepeunit/libs/pepeunit_micropython_client/-/releases/1.1.1"}
 ]
 stack = ["pepeunit_micropython_client"]
 version = "1.1.1"
