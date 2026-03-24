@@ -22,28 +22,34 @@ Authors | Ivan Serebrennikov <admin@silberworks.com>
 
 ## Physical IO
 
-- `client.settings.PIN_FAN` - Управление скважностью для работы Вентилятора
-- `client.settings.PIN_DS18B20` - Цифровое значение температуры от датчика `ds18b20`
+Key | Description
+-- | --
+`client.settings.PIN_FAN` | Управление скважностью для работы Вентилятора
+`client.settings.PIN_DS18B20` | Цифровое значение температуры от датчика `ds18b20`
 
 ## Env variable assignment
 
-1. `PIN_FAN` - Номер `Pin` отвечающий за управляющее воздействие на Вентилятор
-2. `PIN_FAN_PWM_FREQUENCY` - Частота `PWM` сигнала в герцах
-3. `PIN_DS18B20` - Номер `Pin` отвечающий за получение данных от датчика `ds18b20`
-4. `REGULATOR_OPERATING_RANGE` - Частота работы регулятора в миллисекундах
-5. `REGULATOR_DUTY_MIN` - Минимальная скважность `PWM 16bit`, которую может установить регулятор
-6. `REGULATOR_DUTY_MAX` - Максимальная скважность `PWM 16bit`, которую может установить регулятор
-7. `REGULATOR_TEMP_MIN` - Температура в градусах цельсия, ниже которой скважность будет `REGULATOR_DUTY_MIN`
-8. `REGULATOR_TEMP_MAX` - Температура в градусах цельсия, выше которой скважность будет соответствовать `REGULATOR_DUTY_MAX`
-9. `PUBLISH_SEND_INTERVAL` - Частота публикации данных в `current_fan_speed_percentage/pepeunit` и `current_temp/pepeunit` в миллисекундах
-10. `PUC_WIFI_SSID` - Имя сети `WiFi`
-11. `PUC_WIFI_PASS` - Пароль от сети `WiFi`
+Variable | Description
+-- | --
+`PIN_FAN` | Номер `Pin` отвечающий за управляющее воздействие на Вентилятор
+`PIN_FAN_PWM_FREQUENCY` | Частота `PWM` сигнала в герцах
+`PIN_DS18B20` | Номер `Pin` отвечающий за получение данных от датчика `ds18b20`
+`REGULATOR_OPERATING_RANGE` | Частота работы регулятора в миллисекундах
+`REGULATOR_DUTY_MIN` | Минимальная скважность `PWM 16bit`, которую может установить регулятор
+`REGULATOR_DUTY_MAX` | Максимальная скважность `PWM 16bit`, которую может установить регулятор
+`REGULATOR_TEMP_MIN` | Температура в градусах цельсия, ниже которой скважность будет `REGULATOR_DUTY_MIN`
+`REGULATOR_TEMP_MAX` | Температура в градусах цельсия, выше которой скважность будет соответствовать `REGULATOR_DUTY_MAX`
+`PUBLISH_SEND_INTERVAL` | Частота публикации данных в `current_fan_speed_percentage/pepeunit` и `current_temp/pepeunit` в миллисекундах
+`PUC_WIFI_SSID` | Имя сети `WiFi`
+`PUC_WIFI_PASS` | Пароль от сети `WiFi`
 
 ## Assignment of Device Topics
 
-- `set_fan_state/pepeunit` - Принимает в качестве значения `json` - `{"sleep": 15, "duty": 65535}`, где `sleep` сообщаяет в течении скольки секунд вентилятор будут включен с `16 bit` скважностью `duty`
-- `current_fan_speed_percentage/pepeunit` - Текущее значение скважности в текстовом формате - `8192`
-- `current_temp/pepeunit` - Текущая температура в текстовом формате - `27.5`
+Topic | Description
+-- | --
+`set_fan_state/pepeunit` | Принимает в качестве значения `json` - `{"sleep": 15, "duty": 65535}`, где `sleep` сообщаяет в течении скольки секунд вентилятор будут включен с `16 bit` скважностью `duty`
+`current_fan_speed_percentage/pepeunit` | Текущее значение скважности в текстовом формате - `8192`
+`current_temp/pepeunit` | Текущая температура в текстовом формате - `27.5`
 
 ## Work algorithm
 
