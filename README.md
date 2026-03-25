@@ -13,7 +13,7 @@ Authors | Ivan Serebrennikov <admin@silberworks.com>
 
 ## Schema
 
-<div align="center"><img align="center" src="https://minio.pepemoss.com/public-data/image/schema_fan_4pin_unit.png"></div>
+<div align="center"><img align="center" src="https://minio.pepemoss.com/public-data/schema/schema_fan_4pin_unit.png"></div>
 
 ## Files
 

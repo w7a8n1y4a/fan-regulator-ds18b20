@@ -14,7 +14,7 @@ authors = [
 ]
 
 [images]
-schema = "https://minio.pepemoss.com/public-data/image/schema_fan_4pin_unit.png"
+schema = "https://minio.pepemoss.com/public-data/schema/schema_fan_4pin_unit.png"
 
 [files]
 "Документация `4Pin PWM` вентилятора Delta" = "https://www.delta-fan.com/products/ffb1212eh.html"
