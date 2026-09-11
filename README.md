@@ -47,7 +47,6 @@ Variable | Description
 
 Topic | Description
 -- | --
-`reset/pepeunit` | Базовая команда перезапуска устройства
 `set_fan_state/pepeunit` | Принимает в качестве значения `json` - `{"sleep": 15, "duty": 65535}`, где `sleep` сообщаяет в течении скольки секунд вентилятор будут включен с `16 bit` скважностью `duty`
 `current_fan_speed_percentage/pepeunit` | Текущее значение скважности в текстовом формате - `8192`
 `current_temp/pepeunit` | Текущая температура в текстовом формате - `27.5`
@@ -61,7 +60,6 @@ Topic | Description
 5. Каждые `PUBLISH_SEND_INTERVAL` миллисекунд публикуются сообщения в `current_fan_speed_percentage/pepeunit` и `current_temp/pepeunit`
 6. Каждые `REGULATOR_OPERATING_RANGE` миллисекунд регулятор линейно преобразует температуру в скважность, по алгоритму из функции `main.py` `def convert_temp_to_duty`. Вычисленное значение устанавливается для Вентилятора как целевое
 7. При получении команды из `set_fan_state/pepeunit`, скважность `duty` устанавливается как целевая для Вентилятора и устройство засыпает на `sleep` секунд, далее начинается цикл обычного регулирования
-8. При получении команды из `reset/pepeunit` устройство перезапускается
 
 ## Installation
 
